@@ -1,0 +1,155 @@
+/* Professional, clean dashboard UI (no framework) */
+:root{
+  --bg:#0b1220;
+  --panel:#0f1a2e;
+  --card:#111f38;
+  --muted:#93a4c7;
+  --text:#e8eefc;
+  --border:rgba(255,255,255,.08);
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --accent:#6ea8fe;
+  --green:#38d39f;
+  --red:#ff6b6b;
+  --yellow:#ffd166;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+  background: radial-gradient(1200px 700px at 20% 0%, #172a52 0%, var(--bg) 55%) fixed;
+  color:var(--text);
+}
+.shell{min-height:100vh}
+.topbar{
+  position:sticky; top:0; z-index:10;
+  display:flex; gap:16px; align-items:center; justify-content:space-between;
+  padding:14px 18px;
+  background:rgba(15,26,46,.85);
+  backdrop-filter: blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex; align-items:center; gap:12px}
+.logo{
+  width:38px; height:38px; border-radius:12px;
+  display:grid; place-items:center;
+  background: linear-gradient(135deg, #6ea8fe, #8a5cff);
+  box-shadow: var(--shadow);
+  font-weight:800;
+}
+.title{font-weight:800; letter-spacing:.2px}
+.subtitle{font-size:12px; color:var(--muted); margin-top:2px}
+.controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end}
+.search input{
+  width:min(360px, 60vw);
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  color:var(--text);
+  outline:none;
+}
+select{
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background: rgba(0,0,0,.55);
+  color:var(--text);
+  color-scheme: dark;
+}
+select option{
+  background: #000;
+  color: #fff;
+}
+.days{
+  width: 140px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background: rgba(0,0,0,.55);
+  color: var(--text);
+  outline:none;
+}
+.toggle{display:flex; gap:8px; align-items:center; color:var(--muted); font-size:13px}
+.toggle input{accent-color: var(--accent)}
+.btn{
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background: linear-gradient(135deg, rgba(110,168,254,.25), rgba(138,92,255,.18));
+  color:var(--text);
+  cursor:pointer;
+}
+.content{padding:18px; max-width:1200px; margin:0 auto}
+.notice{
+  margin: 0 0 12px 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,.35);
+  color: var(--text);
+  font-size: 13px;
+}
+.stats{
+  display:flex; gap:10px; flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.pill{
+  padding:8px 10px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background: rgba(255,255,255,.04);
+  color:var(--muted);
+  font-size:12px;
+}
+.grid{
+  display:grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap:12px;
+}
+.card{
+  grid-column: span 6;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background: rgba(17,31,56,.75);
+  box-shadow: var(--shadow);
+  padding:14px;
+}
+@media (max-width: 900px){ .card{grid-column: span 12;} .search input{width: 100%;} }
+.cardTop{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+.card h3{margin:0 0 8px 0; font-size:16px; line-height:1.35}
+.meta{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.tag{
+  font-size:11px;
+  padding:4px 8px;
+  border-radius:999px;
+  border:1px solid var(--border);
+  color:var(--muted);
+}
+.tag.source{color:#b7c7ff}
+.tag.sent-pos{color:var(--green)}
+.tag.sent-neg{color:var(--red)}
+.tag.sent-neu{color:var(--yellow)}
+.summary{color:#c9d6f5; font-size:13px; line-height:1.55; margin:10px 0 12px}
+.actions{display:flex; gap:10px; align-items:center; justify-content:space-between}
+.link{
+  color:var(--accent);
+  text-decoration:none;
+  font-weight:600;
+}
+.bookmark{
+  border:1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  color:var(--text);
+  border-radius:12px;
+  padding:8px 10px;
+  cursor:pointer;
+}
+.bookmark.on{background: rgba(110,168,254,.22); border-color: rgba(110,168,254,.35)}
+.empty{
+  margin-top:20px;
+  padding:18px;
+  border:1px dashed var(--border);
+  border-radius:16px;
+  color:var(--muted);
+}
+
