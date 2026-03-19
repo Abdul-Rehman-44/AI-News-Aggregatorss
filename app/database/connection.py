@@ -9,6 +9,16 @@ _APP_ENV = Path(__file__).resolve().parents[1] / ".env"
 load_dotenv(dotenv_path=_APP_ENV, override=True)
 
 def get_database_url() -> str:
+    # Prefer a full connection string if provided (e.g. Supabase).
+    # Supabase requires SSL; if sslmode isn't present, add sslmode=require.
+    url = os.getenv("DATABASE_URL")
+    if url:
+        if url.startswith("postgres://"):
+            url = "postgresql://" + url[len("postgres://") :]
+        if "sslmode=" not in url:
+            url = f"{url}{'&' if '?' in url else '?'}sslmode=require"
+        return url
+
     user = os.getenv("POSTGRES_USER", "postgres")
     password = os.getenv("POSTGRES_PASSWORD", "postgres")
     host = os.getenv("POSTGRES_HOST", "localhost")
