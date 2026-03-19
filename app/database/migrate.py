@@ -1,19 +1,14 @@
 from sqlalchemy import text
 
 from app.database.connection import engine
-from app.database.models import Base
 
 
 def ensure_schema():
     """
     Lightweight migration without Alembic.
-    - Creates base tables if missing
     - Adds sentiment columns to digests if missing
     - Creates bookmarks table if missing
     """
-    # Ensure the core ORM tables exist first (new/empty database).
-    Base.metadata.create_all(bind=engine)
-
     with engine.begin() as conn:
         # Add columns if not exist (Postgres)
         conn.execute(text("ALTER TABLE IF EXISTS digests ADD COLUMN IF NOT EXISTS sentiment_label varchar"))
