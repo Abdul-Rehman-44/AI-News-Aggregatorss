@@ -1,50 +1,176 @@
-# AI News Aggregator - Live Build Repository
+# AI News Aggregator (PostgreSQL + Groq + Email + Web Dashboard)
 
-This repository accompanies my 3-hour live coding session where I build a complete AI-powered news aggregator from scratch. This is a **private repository** containing valuable implementation details and deployment strategies used in production environments.
+An end-to-end AI news aggregation system that:
+- Scrapes AI-related sources (YouTube, OpenAI, Anthropic, BBC, The Verge)
+- Stores everything in **PostgreSQL**
+- Creates **digests** (AI summaries) and **personalized ranking**
+- Sends a daily **email digest**
+- Provides a **professional web dashboard** (HTML/CSS) with search, sentiment tags, and bookmarking
 
-## Project Structure
+## Architecture Diagram
 
-This project is organized across three branches, each corresponding to a different phase of the build:
+<p align="center">
+  <img src="docs/architecture.png" alt="AI News Aggregator System Architecture" width="1000" />
+</p>
 
-- **`master`** - Part 1: Local setup and core functionality
-- **`deployment`** - Part 2: Deployment configuration and infrastructure
-- **`deployment-final`** - Part 3: Final optimizations and production-ready changes
+## Features
 
-Each branch serves as an intermediate checkpoint, allowing you to reference the exact state of the codebase at any point during the video.
+- **Multi-source scraping**: YouTube + RSS (OpenAI, Anthropic, BBC, The Verge)
+- **Database**: PostgreSQL via SQLAlchemy
+- **LLM**: Groq (OpenAI-compatible API) for digest generation + ranking + email intro
+- **Email**: Gmail SMTP (app password)
+- **Dashboard**: Flask + HTML/CSS/JS
+  - Keyword search
+  - Source filters
+  - Sentiment tagging (VADER)
+  - Bookmarking
+  - Countdown to next daily email (12:00 AM local time)
 
-## How This Video Works
+## Project Structure (important files)
 
-This is a **live coding build**, not a traditional step-by-step tutorial. Here's what to expect:
+- `main.py`: entry point for the full pipeline
+- `app/daily_runner.py`: pipeline orchestration
+- `app/runner.py`: runs scrapers and stores results
+- `app/database/`: SQLAlchemy models + repository + table creation/migrations
+- `app/services/`: processing steps (transcripts, digests, email)
+- `web/app.py`: Flask server (dashboard + APIs + daily email scheduler)
+- `web/static/`: HTML/CSS/JS frontend assets
 
-- **Fast-paced development** - I code at my natural pace, leveraging AI tools extensively
-- **AI-assisted workflow** - You won't see every code snippet or file generation in real-time
-- **Real-world approach** - This condenses 20-40 hours of learning into a single session
-- **Not cookie-cutter** - Unlike structured tutorials, this reflects how coding actually happens in practice
+## Requirements
 
-## How to Follow Along
+- Windows 10/11 (or any OS with Python 3.12)
+- Python **3.12+**
+- PostgreSQL (local install or Docker)
+- A Groq API key
+- A Gmail account + **App Password** (for SMTP email sending)
 
-### Recommended Approach (Maximum Learning)
+## Setup (Windows / PowerShell)
 
-1. **Clone this repository** before starting the video
-2. **Keep a local copy ready** on your system as you code along
-3. **Use intermediate checkpoints** - When I make major updates or run tests, pause and:
-   - Reference the corresponding branch in this repository
-   - Copy relevant code snippets into your project
-   - Use AI coding assistants to help you reach the same checkpoint
-4. **Iterate step-by-step** - Don't rush ahead. Ensure each phase works before moving forward
-5. **Expect confusion** - Some parts will move fast and may not be immediately clear. This is where real learning happens
+### 1) Create a virtual environment (recommended)
 
-### Alternative Approach (Not Recommended)
+```powershell
+cd "C:\path\to\ai-news-aggregator-master"
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-You can skip ahead to the `deployment-final` branch and try to get everything working, but you'll miss the iterative problem-solving process that makes this valuable.
+### 2) Install dependencies
 
-## Why This Approach?
+```powershell
+python -m pip install -U pip
+python -m pip install .
+```
 
-Traditional tutorials show you the "right way" to do things. This video shows you the **real way** - with AI assistance, rapid iteration, debugging, and adapting on the fly. By following along and hitting the same checkpoints, you'll:
+### 3) Configure environment variables
 
-- Learn how to effectively leverage AI coding tools
-- Understand the thought process behind architectural decisions
-- Experience real-world development workflows
-- Build muscle memory through hands-on practice
+Create/edit: `app/.env`
 
-**The most valuable learning happens when you struggle, reference the code, and push through to the next checkpoint.**
+Minimum required:
+
+```env
+# LLM (Groq)
+OPENAI_API_KEY=your_groq_key
+OPENAI_BASE_URL=https://api.groq.com/openai/v1
+OPENAI_MODEL=llama-3.3-70b-versatile
+
+# Email (Gmail SMTP)
+MY_EMAIL=your_gmail@gmail.com
+APP_PASSWORD=your_16_char_app_password
+
+# PostgreSQL
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=your_password
+POSTGRES_DB=ai_news_aggregator
+POSTGRES_HOST=127.0.0.1
+POSTGRES_PORT=5432
+```
+
+Optional (recommended):
+
+```env
+# YouTube transcript language preferences
+YOUTUBE_TRANSCRIPT_LANGS=en,en-US,en-GB,hi,ur
+
+# Daily digest tuning (avoid Groq rate limits)
+DIGESTS_PER_RUN=5
+EMAIL_MIN_YOUTUBE=2
+EMAIL_RANK_POOL_SIZE=50
+
+# Data retention (default: 30 days)
+DIGEST_RETENTION_HOURS=720
+```
+
+## Database: create/update tables
+
+Run once (safe to run multiple times):
+
+```powershell
+python app\database\create_tables.py
+python -m app.database.migrate
+```
+
+## Run the Pipeline (scrape → store → digest → rank → email)
+
+Run for the last 24 hours and email top 10:
+
+```powershell
+python main.py 24 10
+```
+
+Run for the last 7 days:
+
+```powershell
+python main.py 168 10
+```
+
+## Run the Web Dashboard
+
+```powershell
+python web\app.py
+```
+
+Open:
+- `http://127.0.0.1:5000`
+
+The dashboard can show:
+- **Digests** (when available)
+- plus **raw source items** as a fallback (so multi-day ranges still display items)
+
+## Automatic Daily Email at 12:00 AM (local time)
+
+If you keep `python web\app.py` running, it will automatically:
+- send the email at **12:00 AM local machine time**
+- using **only the last 24 hours** (`hours=24`)
+- store a log row in Postgres table: `email_runs`
+
+To verify:
+
+```sql
+SELECT * FROM public.email_runs ORDER BY created_at DESC;
+```
+
+## Troubleshooting
+
+### Email not sending
+
+- Ensure `MY_EMAIL` and `APP_PASSWORD` are correct in `app/.env`
+- Gmail requires **2-step verification** + **App Password**
+
+### Groq errors (429 Too Many Requests)
+
+Groq can rate-limit daily token usage. Reduce workload:
+
+```env
+DIGESTS_PER_RUN=3
+EMAIL_RANK_POOL_SIZE=30
+```
+
+### Postgres connection errors
+
+- Make sure Postgres is running
+- Use IPv4: `POSTGRES_HOST=127.0.0.1`
+- Confirm credentials match your Postgres user/password
+
+### Secrets safety
+
+Do **NOT** commit `app/.env` to GitHub. Keep secrets only in env vars on your machine/host.
